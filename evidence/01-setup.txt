@@ -1,0 +1,168 @@
+# Ubuntu and binary
+NAME="Ubuntu"
+VERSION="22.04.5 LTS (Jammy Jellyfish)"
+x86_64
+2026-12-11 22:08:23 KST
+cdbae8c066e734916b7cd25dc9e651818acf63b2e6817125ede5e85a4de0ff5a  /home/agent-admin/agent-app/bin/agent-app-linux-x86
+
+# Effective SSH settings and listening sockets
+port 20022
+permitrootlogin no
+LISTEN 0      1      0.0.0.0:15034 0.0.0.0:* users:(("agent-app-linux",pid=3582,fd=4))
+LISTEN 0      128    0.0.0.0:20022 0.0.0.0:* users:(("sshd",pid=2892,fd=3))
+LISTEN 0      128       [::]:20022    [::]:* users:(("sshd",pid=2892,fd=4))
+
+# UFW
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+20022/tcp                  ALLOW IN    Anywhere
+15034/tcp                  ALLOW IN    Anywhere
+20022/tcp (v6)             ALLOW IN    Anywhere (v6)
+15034/tcp (v6)             ALLOW IN    Anywhere (v6)
+
+Added user rules (see 'ufw status' for running firewall):
+ufw allow 20022/tcp
+ufw allow 15034/tcp
+
+# Users and groups
+uid=1001(agent-admin) gid=1003(agent-admin) groups=1003(agent-admin),1001(agent-common),1002(agent-core)
+uid=1002(agent-dev) gid=1004(agent-dev) groups=1004(agent-dev),1001(agent-common),1002(agent-core)
+uid=1003(agent-test) gid=1005(agent-test) groups=1005(agent-test),1001(agent-common)
+agent-common:x:1001:agent-admin,agent-dev,agent-test
+agent-core:x:1002:agent-admin,agent-dev
+
+# Installed paths and ACL
+750 root:agent-common /home/agent-admin/agent-app
+2770 agent-admin:agent-common /home/agent-admin/agent-app/upload_files
+2770 agent-admin:agent-core /home/agent-admin/agent-app/api_keys
+660 agent-admin:agent-core /home/agent-admin/agent-app/api_keys/t_secret.key
+2770 agent-admin:agent-core /var/log/agent-app
+660 agent-admin:agent-core /var/log/agent-app/monitor.log
+750 agent-dev:agent-core /home/agent-admin/agent-app/bin/monitor.sh
+# file: /home/agent-admin
+# owner: agent-admin
+# group: agent-admin
+user::rwx
+group::r-x
+group:agent-common:--x
+mask::r-x
+other::---
+
+# file: /home/agent-admin/agent-app/upload_files
+# owner: agent-admin
+# group: agent-common
+# flags: -s-
+user::rwx
+group::rwx
+other::---
+default:user::rwx
+default:group::rwx
+default:other::---
+
+# file: /home/agent-admin/agent-app/api_keys
+# owner: agent-admin
+# group: agent-core
+# flags: -s-
+user::rwx
+group::rwx
+other::---
+default:user::rwx
+default:group::rwx
+default:other::---
+
+# file: /var/log/agent-app
+# owner: agent-admin
+# group: agent-core
+# flags: -s-
+user::rwx
+group::rwx
+other::---
+default:user::rwx
+default:group::rwx
+default:other::---
+
+660 agent-test:agent-common /home/agent-admin/agent-app/upload_files/qa-proof.txt
+QA write
+dev append
+ACL and access assertions passed
+Matching Defaults entries for agent-admin on codyssey-agent-lab:
+    env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin\:/snap/bin, use_pty
+
+User agent-admin may run the following commands on codyssey-agent-lab:
+    (root) NOPASSWD: /usr/sbin/ufw status
+
+# App configuration and Boot Sequence
+AGENT_HOME=/home/agent-admin/agent-app
+AGENT_PORT=15034
+AGENT_UPLOAD_DIR=/home/agent-admin/agent-app/upload_files
+AGENT_KEY_PATH=/home/agent-admin/agent-app/api_keys/t_secret.key
+AGENT_LOG_DIR=/var/log/agent-app
+AGENT_APP_PATH=/home/agent-admin/agent-app/bin/agent-app-linux-x86
+t_secret.key
+MainPID=3580
+User=agent-admin
+ActiveState=active
+Stopping Codyssey Agent App...
+agent-app.service: Deactivated successfully.
+Stopped Codyssey Agent App.
+agent-app.service: Consumed 4.272s CPU time.
+Starting Codyssey Agent App...
+Started Codyssey Agent App.
+>>> Starting Agent Boot Sequence...
+[1/5] Checking User Account               [OK]
+   ... Running as service user 'agent-admin' (uid=1001)
+[2/5] Verifying Environment Variables     [OK]
+   ... All required Envs correct
+[3/5] Checking Required Files             [OK]
+   ... Verified 'secret.key' with correct key string.
+[4/5] Checking Port Availability          [OK]
+   ... Port 15034 is available.
+[5/5] Verifying Log Permission            [OK]
+   ... Log directory is writable: /var/log/agent-app
+------------------------------------------------------------
+All Boot Checks Passed!
+Agent READY
+2026-12-11 22:06:54,350 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-11 22:06:54,370 [INFO] Agent listening at port 15034
+2026-12-11 22:06:54,375 [INFO] === Agent Worker Started ===
+2026-12-11 22:06:54,382 [INFO]    > Cycle: 0 -> 256MB/Lv10 -> 0
+
+# Manual monitor
+====== SYSTEM MONITOR RESULT ======
+[HEALTH CHECK]
+Checking process agent-app-linux-x86... [OK] (PID candidates: 3580 3582)
+Checking TCP port 15034... [OK] (PID: 3582)
+Checking UFW... [OK] (active)
+
+[RESOURCE MONITORING]
+CPU Usage : 12.1%
+MEM Usage : 17.9%
+DISK Used : 26%
+[WARNING] MEM threshold exceeded (17.9% > 10%)
+[INFO] Log appended: /var/log/agent-app/monitor.log
+exit=0
+[2026-12-11 22:07:04] PID:3582 CPU:43.8% MEM:20.6% DISK_USED:26%
+[2026-12-11 22:08:14] PID:3582 CPU:77.5% MEM:31.4% DISK_USED:26%
+[2026-12-11 22:08:52] PID:3582 CPU:12.1% MEM:17.9% DISK_USED:26%
+
+# Statistics report
+====== STATISTICS REPORT ======
+[CPU]
+Average : 44.5%
+Maximum : 77.5% at 2026-12-11 22:08:14
+Minimum : 12.1% at 2026-12-11 22:08:52
+[MEM]
+Average : 23.3%
+Maximum : 31.4% at 2026-12-11 22:08:14
+Minimum : 17.9% at 2026-12-11 22:08:52
+[DISK_USED]
+Average : 26.0%
+Maximum : 26.0% at 2026-12-11 22:07:04
+Minimum : 26.0% at 2026-12-11 22:07:04
+[Samples]
+Data Points: 3 samples

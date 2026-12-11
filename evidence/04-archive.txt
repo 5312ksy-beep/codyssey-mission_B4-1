@@ -1,0 +1,10 @@
+# Archive age boundaries in an isolated mount namespace
+2026-12-11 22:10:45.763856248 +0900 /var/log/agent-app/fresh.log
+2026-12-03 22:10:45.960180435 +0900 /var/log/agent-app/old.log
+2026-11-10 22:10:46.021290656 +0900 /var/log/monitor/agent-app/archive/expired.gz
+[INFO] Archived: /var/log/monitor/agent-app/archive/old.log.20261211T221047484000072.gz
+[INFO] Logs archived: 1
+/var/log/monitor/agent-app/archive/expired.gz
+old log contents
+[INFO] Logs archived: 0
+Archive assertions passed

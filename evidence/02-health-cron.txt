@@ -1,0 +1,50 @@
+# Process absent
+====== SYSTEM MONITOR RESULT ======
+[HEALTH CHECK]
+[ERROR] Process agent-app-linux-x86 is not running
+exit=1
+
+# Matching process argv without a listener (controlled test process)
+====== SYSTEM MONITOR RESULT ======
+[HEALTH CHECK]
+Checking process agent-app-linux-x86... [OK] (PID candidates: 4409)
+[ERROR] No TCP 15034 listener owned by the app (run the monitor as agent-admin)
+exit=1
+
+# UFW inactive, then restored
+Firewall stopped and disabled on system startup
+====== SYSTEM MONITOR RESULT ======
+[HEALTH CHECK]
+Checking process agent-app-linux-x86... [OK] (PID candidates: 4422 4448)
+Checking TCP port 15034... [OK] (PID: 4448)
+[WARNING] UFW is inactive
+
+[RESOURCE MONITORING]
+CPU Usage : 37.1%
+MEM Usage : 25.2%
+DISK Used : 26%
+[WARNING] CPU threshold exceeded (37.1% > 20%)
+[WARNING] MEM threshold exceeded (25.2% > 10%)
+[INFO] Log appended: /var/log/agent-app/monitor.log
+exit=0
+Firewall is active and enabled on system startup
+Status: active
+
+# Cron only, with no manual invocation during the interval
+* * * * * /bin/bash -o pipefail -c '/home/agent-admin/agent-app/bin/monitor.sh 2>&1 | /usr/bin/logger -t agent-monitor' # codyssey-agent-monitor
+before 2026-12-11 22:12:34 KST lines=7
+after  2026-12-11 22:13:09 KST lines=8
+[2026-12-11 22:10:17] PID:4065 CPU:100.0% MEM:29.4% DISK_USED:26%
+[2026-12-11 22:11:52] PID:4448 CPU:37.1% MEM:25.2% DISK_USED:26%
+[2026-12-11 22:12:33] PID:4448 CPU:36.9% MEM:30.8% DISK_USED:26%
+[2026-12-11 22:13:09] PID:4448 CPU:15.3% MEM:22.8% DISK_USED:26%
+2026-12-11T22:13:02+0900 codyssey-agent-lab agent-monitor[5316]: Checking process agent-app-linux-x86... [OK] (PID candidates: 4422 4448)
+2026-12-11T22:13:02+0900 codyssey-agent-lab agent-monitor[5316]: Checking TCP port 15034... [OK] (PID: 4448)
+2026-12-11T22:13:06+0900 codyssey-agent-lab agent-monitor[5316]: Checking UFW... [OK] (active)
+2026-12-11T22:13:08+0900 codyssey-agent-lab agent-monitor[5316]:
+2026-12-11T22:13:08+0900 codyssey-agent-lab agent-monitor[5316]: [RESOURCE MONITORING]
+2026-12-11T22:13:08+0900 codyssey-agent-lab agent-monitor[5316]: CPU Usage : 15.3%
+2026-12-11T22:13:08+0900 codyssey-agent-lab agent-monitor[5316]: MEM Usage : 22.8%
+2026-12-11T22:13:08+0900 codyssey-agent-lab agent-monitor[5316]: DISK Used : 26%
+2026-12-11T22:13:08+0900 codyssey-agent-lab agent-monitor[5316]: [WARNING] MEM threshold exceeded (22.8% > 10%)
+2026-12-11T22:13:09+0900 codyssey-agent-lab agent-monitor[5316]: [INFO] Log appended: /var/log/agent-app/monitor.log

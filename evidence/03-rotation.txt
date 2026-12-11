@@ -1,0 +1,29 @@
+# Capacity boundary in an isolated mount namespace
+before: 9999999 bytes /var/log/agent-app/monitor.log
+====== SYSTEM MONITOR RESULT ======
+[HEALTH CHECK]
+Checking process agent-app-linux-x86... [OK] (PID candidates: 4064 4065)
+Checking TCP port 15034... [OK] (PID: 4065)
+Checking UFW... [OK] (active)
+
+[RESOURCE MONITORING]
+CPU Usage : 21.6%
+MEM Usage : 30.7%
+DISK Used : 26%
+[WARNING] CPU threshold exceeded (21.6% > 20%)
+[WARNING] MEM threshold exceeded (30.7% > 10%)
+[INFO] Rotated: /var/log/agent-app/monitor.log
+[INFO] Log appended: /var/log/agent-app/monitor.log
+65 bytes, 660 agent-admin:agent-core /var/log/agent-app/monitor.log
+9999999 bytes, 660 agent-admin:agent-core /var/log/agent-app/monitor.log.1
+19 bytes, 660 agent-admin:agent-core /var/log/agent-app/monitor.log.2
+19 bytes, 660 agent-admin:agent-core /var/log/agent-app/monitor.log.3
+19 bytes, 660 agent-admin:agent-core /var/log/agent-app/monitor.log.4
+19 bytes, 660 agent-admin:agent-core /var/log/agent-app/monitor.log.5
+19 bytes, 660 agent-admin:agent-core /var/log/agent-app/monitor.log.6
+19 bytes, 660 agent-admin:agent-core /var/log/agent-app/monitor.log.7
+19 bytes, 660 agent-admin:agent-core /var/log/agent-app/monitor.log.8
+19 bytes, 660 agent-admin:agent-core /var/log/agent-app/monitor.log.9
+rotation fixture 8
+[2026-12-11 22:10:41] PID:4065 CPU:21.6% MEM:30.7% DISK_USED:26%
+Rotation assertions passed

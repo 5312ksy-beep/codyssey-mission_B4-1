@@ -1,0 +1,8 @@
+agent-app.zip
+agent-app-linux-*
+/vendor/
+/lab/
+*.key
+*.pem
+*.log
+__pycache__/
